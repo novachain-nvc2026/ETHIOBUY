@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETHIOBUY Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f4f8;margin:0;padding:25px;color:#222}
+header{background:#25204a;color:white;padding:22px;border-radius:12px}
+h1{margin:0;color:#ffad42}
+main{max-width:950px;margin:25px auto}
+.panel{background:white;padding:20px;border-radius:12px;margin-bottom:18px}
+button{padding:10px 15px;border:0;border-radius:7px;cursor:pointer;margin:4px}
+.approve{background:#16864a;color:white}
+.reject{background:#c43c3c;color:white}
+.refresh{background:#51458b;color:white}
+.status{font-weight:bold}
+.seller{border:1px solid #ddd;padding:15px;border-radius:9px;margin:12px 0}
+small{color:#666}
+</style>
+</head>
+<body>
+<header>
+<h1>ETHIOBUY</h1>
+<p>Administrator Dashboard</p>
+</header>
+
+<main>
+<section class="panel">
+<h2>Seller Management</h2>
+<p id="message">Checking administrator access...</p>
+<button class="refresh" onclick="loadSellers()">Refresh Sellers</button>
+<a href="./" style="margin-left:10px">Main Website</a>
+</section>
+
+<section class="panel">
+<h2>Seller Applications</h2>
+<div id="sellerList">Loading...</div>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://qbaheewxpirtuzkeyipd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ILsn9h2Tlh62VbuKRQRDxA_4moQOXsf";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+async function loadSellers() {
+  const message = document.getElementById("message");
+  const list = document.getElementById("sellerList");
+
+  message.textContent = "Checking administrator access...";
+  list.textContent = "Loading...";
+
+  const {data: sessionData, error: sessionError} =
+    await db.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    message.textContent = "Please login first.";
+    list.innerHTML = '<a href="./">Go to ETHIOBUY Login</a>';
+    return;
+  }
+
+  const {data: isAdmin, error: adminError} =
+    await db.rpc("is_ethio_buy_admin");
+
+  if (adminError || isAdmin !== true) {
+    message.textContent = "Access denied. Admin account required.";
+    list.textContent = "";
+    return;
+  }
+
+  message.textContent = "Administrator access confirmed.";
+
+  const {data, error} = await db
+    .from("seller_profiles")
+    .select("user_id, display_name, city, verification_status, created_at")
+    .order("created_at", {ascending:false});
+
+  if (error) {
+    list.textContent = "Could not load sellers: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.textContent = "No seller applications found.";
+    return;
+  }
+
+  list.innerHTML = data.map(seller => `
+    <div class="seller">
+      <h3>${safe(seller.display_name || "Unnamed Seller")}</h3>
+      <p>City: ${safe(seller.city || "Not provided")}</p>
+      <p>Status: <span class="status">${safe(seller.verification_status)}</span></p>
+      <small>Registered: ${safe(seller.created_at)}</small>
+      <div>
+        <button class="approve"
+          onclick="changeStatus('${safe(seller.user_id)}','verified')">
+          Approve
+        </button>
+        <button class="reject"
+          onclick="changeStatus('${safe(seller.user_id)}','rejected')">
+          Reject
+        </button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function changeStatus(userId, status) {
+  if (!confirm("Change seller status to " + status + "?")) return;
+
+  const {error} = await db
+    .from("seller_profiles")
+    .update({verification_status: status})
+    .eq("user_id", userId);
+
+  if (error) {
+    alert("Update failed: " + error.message);
+    return;
+  }
+
+  alert("Seller status updated.");
+  loadSellers();
+}
+
+loadSellers();
+</script>
+</body>
+</html>
