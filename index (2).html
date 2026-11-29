@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ETHIOBUY - በኢትዮጵያ የሚገዙና የሚሸጡበት ዘመናዊ የመስመር ላይ ገበያ።">
+  <title>ETHIOBUY | የኢትዮጵያ ዲጂታል ገበያ</title>
+  <style>
+    :root {
+      --ink:#172033; --muted:#687386; --primary:#5b4bdb; --primary-dark:#4637bd;
+      --accent:#ff9d42; --bg:#f6f7fb; --surface:#fff; --line:#e8eaf2;
+      --green:#159b72; --shadow:0 12px 35px rgba(31,39,75,.08);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Noto Sans Ethiopic",Arial,sans-serif}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    .container{width:min(1180px,calc(100% - 36px));margin:auto}
+    .topbar{background:#211b55;color:#eae8ff;font-size:13px;padding:9px 0}
+    .topbar .container{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    header{background:#fff;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line)}
+    .nav{height:76px;display:flex;align-items:center;gap:28px}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:900;font-size:25px;letter-spacing:-1px;white-space:nowrap}
+    .brand-mark{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#6455e8,#a18afa);display:grid;place-items:center;color:#fff;font-size:21px;box-shadow:0 7px 18px #6555e844}
+    .brand span:last-child{color:var(--primary)}
+    .search{display:flex;flex:1;max-width:570px;background:#f5f6fb;border:1px solid #eceef5;border-radius:13px;overflow:hidden}
+    .search input{border:0;background:transparent;padding:13px 15px;outline:none;min-width:0;flex:1}
+    .search button{border:0;background:var(--primary);color:white;padding:0 19px;font-weight:700}
+    .nav-actions{display:flex;align-items:center;gap:10px;margin-left:auto}
+    .icon-btn,.menu-btn{border:1px solid var(--line);background:white;border-radius:11px;padding:10px 12px;color:var(--ink)}
+    .sell-btn,.primary-btn{border:0;background:var(--primary);color:#fff;border-radius:11px;padding:12px 17px;font-weight:750}
+    .sell-btn:hover,.primary-btn:hover,.search button:hover{background:var(--primary-dark)}
+    .menu-btn{display:none}
+    .hero{padding:38px 0 24px}
+    .hero-card{background:linear-gradient(115deg,#211b55 0%,#5142c8 62%,#8a78f4 100%);border-radius:25px;color:white;padding:48px 48px;position:relative;overflow:hidden;min-height:300px;display:flex;align-items:center}
+    .hero-card:before,.hero-card:after{content:"";position:absolute;border-radius:50%;background:#ffffff12}
+    .hero-card:before{width:340px;height:340px;right:7%;top:-160px}
+    .hero-card:after{width:230px;height:230px;right:25%;bottom:-160px}
+    .hero-content{max-width:590px;position:relative;z-index:1}
+    .eyebrow{display:inline-block;background:#ffffff20;border:1px solid #ffffff35;padding:7px 12px;border-radius:30px;font-size:13px;margin-bottom:15px}
+    h1{font-size:clamp(30px,4.5vw,49px);line-height:1.22;margin:0 0 13px;letter-spacing:-1.1px}
+    .hero p{color:#e7e4ff;line-height:1.8;margin:0 0 23px;font-size:16px}
+    .hero .primary-btn{background:#ffad58;color:#2c214b;padding:13px 21px}
+    .hero-art{position:absolute;right:8%;bottom:-8px;font-size:150px;opacity:.95;transform:rotate(-8deg);filter:drop-shadow(0 18px 14px #17104455)}
+    .section{padding:23px 0}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:17px}
+    .section-head h2{font-size:23px;margin:0 0 5px}
+    .section-head p{margin:0;color:var(--muted);font-size:14px}
+    .text-link{color:var(--primary);font-weight:750;text-decoration:none;font-size:14px}
+    .categories{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}
+    .category{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 8px;text-align:center;transition:.2s;cursor:pointer}
+    .category:hover,.category.active{border-color:#b7b0ff;box-shadow:var(--shadow);transform:translateY(-2px)}
+    .category.active{background:#f0efff}
+    .category .emoji{font-size:29px;display:block;margin-bottom:9px}
+    .category span:last-child{font-size:13px;font-weight:700}
+    .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .toolbar select{border:1px solid var(--line);border-radius:10px;background:white;padding:10px 12px;color:var(--ink)}
+    .products{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}
+    .product{background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden;transition:.2s;position:relative}
+    .product:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+    .product-image{height:185px;background:#f0f1f8;display:grid;place-items:center;overflow:hidden;position:relative}
+    .product-image img{width:100%;height:100%;object-fit:cover}
+    .placeholder{font-size:65px}
+    .tag{position:absolute;left:12px;top:12px;background:#fff;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:800;color:var(--green)}
+    .heart{position:absolute;right:11px;top:10px;border:0;background:#ffffffeb;border-radius:50%;width:34px;height:34px;font-size:18px;color:#7b8291}
+    .heart.saved{color:#e34c75}
+    .product-info{padding:14px}
+    .product-category{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+    .product h3{font-size:15px;margin:7px 0 9px;line-height:1.4;min-height:40px}
+    .price{font-size:18px;font-weight:900;color:var(--primary)}
+    .location{font-size:12px;color:var(--muted);margin-top:9px;display:flex;gap:5px;align-items:center}
+    .empty{grid-column:1/-1;text-align:center;background:white;border:1px dashed #ccd0df;padding:45px;border-radius:16px;color:var(--muted)}
+    .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .how-card{background:white;border:1px solid var(--line);border-radius:16px;padding:22px}
+    .how-icon{width:45px;height:45px;border-radius:13px;background:#f0efff;display:grid;place-items:center;font-size:23px;margin-bottom:13px}
+    .how-card h3{margin:0 0 7px;font-size:16px}
+    .how-card p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+    .cta{margin:25px 0 45px;background:#fff2e5;border-radius:20px;padding:27px 30px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+    .cta h2{margin:0 0 6px;font-size:22px}.cta p{margin:0;color:#77624d;font-size:14px}
+    footer{background:#1d2040;color:#d9dbee;padding:35px 0 22px}
+    .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px}
+    footer .brand{color:white;margin-bottom:12px}footer p{color:#b6bad0;line-height:1.7;font-size:14px;max-width:400px}
+    footer h4{color:white;margin:5px 0 13px}footer a{display:block;color:#c4c7d9;text-decoration:none;margin:9px 0;font-size:14px}
+    .copyright{border-top:1px solid #ffffff20;margin-top:25px;padding-top:18px;color:#aeb2c8;font-size:12px;text-align:center}
+    .modal-backdrop{position:fixed;inset:0;background:#10132999;z-index:50;display:none;align-items:center;justify-content:center;padding:18px}
+    .modal-backdrop.show{display:flex}
+    .modal{width:min(520px,100%);background:white;border-radius:19px;padding:24px;max-height:90vh;overflow:auto;box-shadow:0 25px 80px #0003}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .modal-head h2{margin:0;font-size:21px}
+    .close{border:0;background:#f1f2f7;border-radius:9px;padding:7px 11px;font-size:19px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+    .field.full{grid-column:1/-1}
+    .field label{font-size:13px;font-weight:750}
+    .field input,.field select,.field textarea{border:1px solid #dfe2ec;border-radius:10px;padding:11px;outline:none;width:100%}
+    .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--primary)}
+    .note{font-size:12px;color:var(--muted);line-height:1.6}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);background:#202342;color:white;padding:12px 18px;border-radius:12px;z-index:80;transition:.3s;box-shadow:var(--shadow);font-size:14px}
+    .toast.show{transform:translateX(-50%) translateY(0)}
+
+    .auth-btn,.dash-btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;padding:11px 13px;font-weight:700}
+    .dash-btn{display:none}
+    .status-pill{display:inline-block;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:800;background:#fff4dc;color:#946200}
+    .status-pill.verified{background:#e5f7ef;color:#08784f}
+    .status-pill.rejected{background:#ffe9e9;color:#b42318}
+    .dashboard-panel{background:#f7f7fc;border:1px solid var(--line);border-radius:13px;padding:15px;margin:12px 0}
+    .dashboard-panel h3{margin:0 0 8px}
+    .auth-switch{display:flex;gap:8px;margin-bottom:15px}
+    .auth-switch button{flex:1;border:1px solid var(--line);background:#f7f7fb;border-radius:9px;padding:10px;font-weight:700}
+    .auth-switch button.active{background:#efedff;border-color:#b7b0ff;color:var(--primary)}
+    .hidden{display:none!important}
+    @media(max-width:650px){.auth-btn,.dash-btn{padding:9px 10px;font-size:12px}}
+    @media(max-width:900px){.categories{grid-template-columns:repeat(4,1fr)}.products{grid-template-columns:repeat(3,1fr)}.hero-art{right:2%;font-size:120px;opacity:.5}}
+    @media(max-width:650px){.topbar .container{justify-content:center}.nav{height:auto;min-height:68px;flex-wrap:wrap;padding:12px 0;gap:12px}.brand{font-size:22px}.search{order:3;flex-basis:100%;max-width:none}.nav-actions{gap:6px}.sell-btn{padding:10px 12px;font-size:13px}.icon-btn{padding:9px}.hero{padding-top:22px}.hero-card{padding:30px 23px;min-height:280px}.hero-art{font-size:90px;right:2%;bottom:5px;opacity:.28}.hero-content{max-width:100%}.hero p{font-size:14px}.products{grid-template-columns:repeat(2,1fr);gap:11px}.product-image{height:145px}.product-info{padding:11px}.product h3{font-size:13px}.price{font-size:16px}.categories{gap:8px}.category{padding:12px 4px}.category .emoji{font-size:25px}.category span:last-child{font-size:11px}.how{grid-template-columns:1fr}.cta{align-items:flex-start;flex-direction:column}.footer-grid{grid-template-columns:1fr 1fr}.footer-grid>div:first-child{grid-column:1/-1}.section-head{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+  </style>
+</head>
+<body>
+  <div class="topbar"><div class="container"><span>🇪🇹 በኢትዮጵያ የመስመር ላይ ገበያ</span><span>ቀላል • ፈጣን • ለሁሉም</span></div></div>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#"><span class="brand-mark">E</span>ETHIO<span>BUY</span></a>
+      <form class="search" id="searchForm"><input id="searchInput" type="search" placeholder="ምን መፈለግ ይፈልጋሉ? (ለምሳሌ፦ ስልክ)" aria-label="እቃ ፈልግ"><button type="submit">ፈልግ</button></form>
+      <div class="nav-actions"><button class="icon-btn" id="favoritesBtn" title="የወደድኳቸው">♡ <span id="favCount">0</span></button><button class="auth-btn" id="authButton">Login / Sign Up</button><button class="dash-btn" id="dashboardButton">Seller Dashboard</button><button class="sell-btn" id="openSell">+ እቃ ሽጥ</button></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-card">
+          <div class="hero-content">
+            <span class="eyebrow">✨ አዲሱ የዲጂታል ገበያዎ</span>
+            <h1>የፈለጉትን ያግኙ፣<br>የሚፈልጉትን ይሽጡ!</h1>
+            <p>በETHIOBUY ላይ ሁሉንም አይነት እቃዎች ያግኙ። በቀላሉ ያስቀምጡ፣ ይፈልጉ እና ከሻጮች ጋር ይገናኙ።</p>
+            <button class="primary-btn" id="browseBtn">እቃዎችን ይመልከቱ →</button>
+          </div>
+          <div class="hero-art" aria-hidden="true">🛍️</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head"><div><h2>በምድብ ይፈልጉ</h2><p>የሚፈልጉትን እቃ በቀላሉ ያግኙ</p></div></div>
+        <div class="categories" id="categories">
+          <button class="category active" data-category="ሁሉም"><span class="emoji">🛍️</span><span>ሁሉም</span></button>
+          <button class="category" data-category="ኤሌክትሮኒክስ"><span class="emoji">📱</span><span>ኤሌክትሮኒክስ</span></button>
+          <button class="category" data-category="ፋሽን"><span class="emoji">👕</span><span>ፋሽን</span></button>
+          <button class="category" data-category="ቤት"><span class="emoji">🛋️</span><span>የቤት እቃ</span></button>
+          <button class="category" data-category="መኪና"><span class="emoji">🚗</span><span>መኪና</span></button>
+          <button class="category" data-category="ውበት"><span class="emoji">💄</span><span>ውበት</span></button>
+          <button class="category" data-category="ስፖርት"><span class="emoji">⚽</span><span>ስፖርት</span></button>
+          <button class="category" data-category="ሌሎች"><span class="emoji">📦</span><span>ሌሎች</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="productsSection">
+      <div class="container">
+        <div class="section-head">
+          <div><h2 id="productsTitle">በቅርቡ የተጨመሩ እቃዎች</h2><p>ከሻጮች የቀረቡ ምርቶችን ይመልከቱ</p></div>
+          <div class="toolbar"><select id="sortSelect" aria-label="አስተካክል"><option value="newest">አዲስ መጀመሪያ</option><option value="low">ዋጋ: ከዝቅተኛ ወደ ከፍተኛ</option><option value="high">ዋጋ: ከፍተኛ መጀመሪያ</option></select></div>
+        </div>
+        <div class="products" id="productGrid"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head"><div><h2>ETHIOBUY እንዴት ይሰራል?</h2><p>መግዛትና መሸጥ ከዚህ በላይ ቀላል አይሆንም</p></div></div>
+        <div class="how">
+          <div class="how-card"><div class="how-icon">📸</div><h3>1. እቃዎን ያስቀምጡ</h3><p>የእቃዎን ምስል፣ ስም፣ ዋጋና መግለጫ ያስገቡ።</p></div>
+          <div class="how-card"><div class="how-icon">🔎</div><h3>2. ይፈልጉ</h3><p>በምድብ ወይም በፍለጋ የሚፈልጉትን እቃ ያግኙ።</p></div>
+          <div class="how-card"><div class="how-icon">🤝</div><h3>3. ከሻጭ ጋር ይገናኙ</h3><p>ስለ እቃው፣ ዋጋና የመረከቢያ ሁኔታ ይወያዩ።</p></div>
+        </div>
+        <div class="cta"><div><h2>ለመሸጥ ዝግጁ ነዎት?</h2><p>እቃዎን በETHIOBUY ላይ ያስቀምጡ።</p></div><button class="sell-btn" id="openSell2">አሁን እቃ ያስቀምጡ</button></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div><a class="brand" href="#"><span class="brand-mark">E</span>ETHIO<span>BUY</span></a><p>ETHIOBUY ሰዎች እቃዎችን በቀላሉ እንዲሸጡና እንዲገዙ የሚያግዝ የዲጂታል ገበያ መድረክ ነው።</p></div>
+        <div><h4>አገናኞች</h4><a href="#productsSection">እቃዎች</a><a href="#categories">ምድቦች</a><a href="#" id="footerSell">እቃ ሽጥ</a></div>
+        <div><h4>እገዛ</h4><a href="#how">እንዴት ይሰራል?</a><a href="mailto:hello@ethiobuy.example">አግኙን</a><a href="#safety">የደህንነት ምክሮች</a></div>
+      </div>
+      <div class="copyright">© 2026 ETHIOBUY. መብቱ የተጠበቀ ነው። • የሙከራ የመጀመሪያ ስሪት</div>
+    </div>
+  </footer>
+
+
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal">
+      <div class="modal-head"><h2 id="authTitle">ETHIOBUY Account</h2><button class="close" id="closeAuth" aria-label="Close">×</button></div>
+      <div class="auth-switch"><button type="button" id="loginTab" class="active">Login</button><button type="button" id="signupTab">Sign Up</button></div>
+      <form id="authForm">
+        <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" minlength="6" autocomplete="current-password" required></div>
+        <div class="field hidden" id="signupNameWrap"><label for="signupName">Full name</label><input id="signupName" maxlength="80" autocomplete="name"></div>
+        <button class="primary-btn" id="authSubmit" type="submit" style="width:100%">Login</button>
+        <p class="note" id="authMessage" aria-live="polite">Use your ETHIOBUY account.</p>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="dashboardModal" role="dialog" aria-modal="true" aria-labelledby="dashboardTitle">
+    <div class="modal">
+      <div class="modal-head"><h2 id="dashboardTitle">Seller Dashboard</h2><button class="close" id="closeDashboard" aria-label="Close">×</button></div>
+      <div id="dashboardContent"></div>
+      <button class="auth-btn" id="logoutButton" type="button" style="width:100%;margin-top:12px">Logout</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="sellModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head"><h2 id="modalTitle">እቃዎን ያስቀምጡ</h2><button class="close" id="closeModal" aria-label="ዝጋ">×</button></div>
+      <form id="sellForm">
+        <div class="form-grid">
+          <div class="field full"><label for="itemName">የእቃው ስም *</label><input id="itemName" required maxlength="70" placeholder="ለምሳሌ፦ Samsung Galaxy"></div>
+          <div class="field"><label for="itemPrice">ዋጋ (በብር) *</label><input id="itemPrice" required type="number" min="1" step="1" placeholder="25000"></div>
+          <div class="field"><label for="itemCategory">ምድብ *</label><select id="itemCategory" required><option value="">ምረጥ</option><option>ኤሌክትሮኒክስ</option><option>ፋሽን</option><option>ቤት</option><option>መኪና</option><option>ውበት</option><option>ስፖርት</option><option>ሌሎች</option></select></div>
+          <div class="field full"><label for="itemLocation">ከተማ / አካባቢ *</label><input id="itemLocation" required placeholder="ለምሳሌ፦ አዲስ አበባ"></div>
+          <div class="field full"><label for="itemImage">የምስል አድራሻ (Image URL)</label><input id="itemImage" type="url" placeholder="https://example.com/photo.jpg"></div>
+          <div class="field full"><label for="itemDescription">መግለጫ</label><textarea id="itemDescription" rows="3" placeholder="ስለ እቃው ተጨማሪ መረጃ..."></textarea></div>
+        </div>
+        <p class="note">ይህ የመጀመሪያ የማሳያ ስሪት ነው። የሚያስገቡት እቃ በዚህ ብሮውዘር ውስጥ ብቻ ይታያል፤ እውነተኛ የተጠቃሚ መለያና ዳታቤዝ በቀጣይ ይገነባሉ።</p>
+        <button class="primary-btn" type="submit" style="width:100%;margin-top:10px">እቃውን አስቀምጥ</button>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+
+    // Supabase configuration: publishable key is intended for browser use.
+    const SUPABASE_URL = "https://qbaheewxpirtuzkeyipd.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ILsn9h2Tlh62VbuKRQRDxA_4moQOXsf";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    let currentUser = null;
+    let sellerProfile = null;
+    let authMode = "login";
+    const sampleProducts = [
+      {id:1,name:"Samsung Galaxy A54",category:"ኤሌክትሮኒክስ",price:18500,location:"አዲስ አበባ",emoji:"📱",tag:"ታዋቂ"},
+      {id:2,name:"ዘመናዊ የሴቶች ቦርሳ",category:"ፋሽን",price:2200,location:"ሀዋሳ",emoji:"👜",tag:"አዲስ"},
+      {id:3,name:"የቤት ሶፋ ስብስብ",category:"ቤት",price:32000,location:"አዲስ አበባ",emoji:"🛋️",tag:""},
+      {id:4,name:"የስፖርት ጫማ",category:"ፋሽን",price:3500,location:"ወላይታ ሶዶ",emoji:"👟",tag:""},
+      {id:5,name:"የላፕቶፕ ኮምፒውተር",category:"ኤሌክትሮኒክስ",price:42000,location:"አዳማ",emoji:"💻",tag:""},
+      {id:6,name:"የውበት እንክብካቤ ስብስብ",category:"ውበት",price:1800,location:"ባህር ዳር",emoji:"🧴",tag:""},
+      {id:7,name:"የእግር ኳስ ኳስ",category:"ስፖርት",price:950,location:"ጅማ",emoji:"⚽",tag:""},
+      {id:8,name:"የልጆች ብስክሌት",category:"ሌሎች",price:5600,location:"ድሬዳዋ",emoji:"🚲",tag:""}
+    ];
+    let products = [...sampleProducts];
+    let activeCategory = "ሁሉም";
+    let query = "";
+    let favorites = new Set();
+    let showFavorites = false;
+    const grid = document.getElementById("productGrid");
+    const money = n => new Intl.NumberFormat("en-US").format(n) + " ብር";
+    function toast(message){const t=document.getElementById("toast");t.textContent=message;t.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
+
+    const authModal = document.getElementById("authModal");
+    const dashboardModal = document.getElementById("dashboardModal");
+    function openAuth(mode="login"){setAuthMode(mode);authModal.classList.add("show");}
+    function closeAuth(){authModal.classList.remove("show");}
+    function setAuthMode(mode){
+      authMode=mode;
+      document.getElementById("loginTab").classList.toggle("active",mode==="login");
+      document.getElementById("signupTab").classList.toggle("active",mode==="signup");
+      document.getElementById("signupNameWrap").classList.toggle("hidden",mode!=="signup");
+      document.getElementById("authSubmit").textContent=mode==="signup"?"Create account":"Login";
+      document.getElementById("authPassword").autocomplete=mode==="signup"?"new-password":"current-password";
+      document.getElementById("authMessage").textContent=mode==="signup"?"Create an account with your email.":"Login to your ETHIOBUY account.";
+    }
+    function setAuthUI(){
+      document.getElementById("authButton").textContent=currentUser?"Account":"Login / Sign Up";
+      document.getElementById("dashboardButton").style.display=currentUser?"inline-block":"none";
+    }
+    async function refreshSellerProfile(){
+      sellerProfile=null;
+      if(!currentUser)return;
+      const {data,error}=await db.from("seller_profiles").select("user_id,display_name,city,verification_status,created_at").eq("user_id",currentUser.id).maybeSingle();
+      if(error){console.error("Seller profile read:",error);return;}
+      sellerProfile=data;
+    }
+    function renderDashboard(){
+      const root=document.getElementById("dashboardContent");
+      if(!currentUser){root.innerHTML="<p>Please login first.</p>";return;}
+      if(!sellerProfile){
+        root.innerHTML=`
+          <p>Create your seller profile to request verification.</p>
+          <form id="sellerProfileForm">
+            <div class="field"><label for="sellerDisplayName">Display name</label><input id="sellerDisplayName" required maxlength="80" value="${escapeHtml(currentUser.user_metadata?.full_name||"")}"></div>
+            <div class="field"><label for="sellerCity">City</label><input id="sellerCity" maxlength="80" placeholder="e.g. Wolaita Sodo"></div>
+            <p class="note">Your verification status will start as Pending. Do not enter or upload Fayda ID details here. Official Fayda integration is not connected yet.</p>
+            <button class="primary-btn" type="submit" style="width:100%">Create seller profile</button>
+          </form>`;
+        document.getElementById("sellerProfileForm").addEventListener("submit",createSellerProfile);
+        return;
+      }
+      const status=sellerProfile.verification_status;
+      const label=status==="verified"?"Verified":status==="rejected"?"Rejected":"Pending";
+      root.innerHTML=`
+        <div class="dashboard-panel">
+          <h3>${escapeHtml(sellerProfile.display_name)}</h3>
+          <p>City: ${escapeHtml(sellerProfile.city||"Not provided")}</p>
+          <p>Verification: <span class="status-pill ${status}">${label}</span></p>
+          <p class="note">${status==="verified"?"Your seller profile is verified. Product listing is available.":status==="rejected"?"Your seller verification was not approved. Please contact support.":"Your seller profile is awaiting review. You cannot list products yet."}</p>
+        </div>
+        <p class="note">Fayda ID verification is not active yet. ETHIOBUY will only show Verified after an authorized administrator or official verification process approves the profile.</p>`;
+    }
+    async function createSellerProfile(e){
+      e.preventDefault();
+      if(!currentUser){toast("Please login first.");return;}
+      const display_name=document.getElementById("sellerDisplayName").value.trim();
+      const city=document.getElementById("sellerCity").value.trim();
+      const {error}=await db.from("seller_profiles").insert({user_id:currentUser.id,display_name,city});
+      if(error){toast("Profile could not be created: "+error.message);return;}
+      await refreshSellerProfile();renderDashboard();toast("Seller profile created. Status: Pending.");
+    }
+    async function syncSession(){
+      const {data}=await db.auth.getSession();
+      currentUser=data.session?.user||null;
+      await refreshSellerProfile();
+      setAuthUI();
+    }
+    document.getElementById("authButton").addEventListener("click",()=>currentUser?(openDashboard()):openAuth("login"));
+    document.getElementById("dashboardButton").addEventListener("click",openDashboard);
+    document.getElementById("loginTab").addEventListener("click",()=>setAuthMode("login"));
+    document.getElementById("signupTab").addEventListener("click",()=>setAuthMode("signup"));
+    document.getElementById("closeAuth").addEventListener("click",closeAuth);
+    document.getElementById("closeDashboard").addEventListener("click",()=>dashboardModal.classList.remove("show"));
+    authModal.addEventListener("click",e=>{if(e.target===authModal)closeAuth();});
+    dashboardModal.addEventListener("click",e=>{if(e.target===dashboardModal)dashboardModal.classList.remove("show");});
+    function openDashboard(){renderDashboard();dashboardModal.classList.add("show");}
+    document.getElementById("logoutButton").addEventListener("click",async()=>{
+      const {error}=await db.auth.signOut();
+      if(error){toast("Logout failed: "+error.message);return;}
+      currentUser=null;sellerProfile=null;setAuthUI();dashboardModal.classList.remove("show");toast("Logged out.");
+    });
+    document.getElementById("authForm").addEventListener("submit",async e=>{
+      e.preventDefault();
+      const email=document.getElementById("authEmail").value.trim();
+      const password=document.getElementById("authPassword").value;
+      const button=document.getElementById("authSubmit");button.disabled=true;
+      try{
+        if(authMode==="signup"){
+          const full_name=document.getElementById("signupName").value.trim();
+          const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name}}});
+          if(error)throw error;
+          if(data.session){
+            currentUser=data.user;await refreshSellerProfile();setAuthUI();closeAuth();toast("Account created. Open Seller Dashboard to create your profile.");
+          }else{
+            document.getElementById("authMessage").textContent="Account created. Check your email to confirm, then login.";
+          }
+        }else{
+          const {data,error}=await db.auth.signInWithPassword({email,password});
+          if(error)throw error;
+          currentUser=data.user;await refreshSellerProfile();setAuthUI();closeAuth();toast("Welcome back to ETHIOBUY.");
+        }
+      }catch(err){document.getElementById("authMessage").textContent=err.message||"Authentication failed.";}
+      finally{button.disabled=false;}
+    });
+    db.auth.onAuthStateChange((_event,session)=>{
+      currentUser=session?.user||null;
+      setAuthUI();
+      if(currentUser)refreshSellerProfile();
+      else sellerProfile=null;
+    });
+    async function loadDatabaseProducts(){
+      const {data,error}=await db.from("products").select("id,name,description,price,category,image_url,location,seller_id,created_at").order("created_at",{ascending:false});
+      if(error){console.error("Products load:",error);return;}
+      const remote=(data||[]).map(p=>({id:"db-"+p.id,name:p.name,description:p.description,price:Number(p.price),category:p.category,location:p.location||"",image:p.image_url||"",emoji:"📦",tag:""}));
+      products=[...remote,...sampleProducts];
+      renderProducts();
+    }
+
+    function renderProducts(){
+      let list=products.filter(p=>(activeCategory==="ሁሉም"||p.category===activeCategory)&&(!query||(p.name+" "+p.category+" "+p.location).toLowerCase().includes(query.toLowerCase()))&&(!showFavorites||favorites.has(p.id)));
+      const sort=document.getElementById("sortSelect").value;
+      if(sort==="low")list.sort((a,b)=>a.price-b.price);
+      if(sort==="high")list.sort((a,b)=>b.price-a.price);
+      document.getElementById("productsTitle").textContent=showFavorites?"የወደድኳቸው እቃዎች":(activeCategory==="ሁሉም"?"በቅርቡ የተጨመሩ እቃዎች":activeCategory+" – እቃዎች");
+      document.getElementById("favCount").textContent=favorites.size;
+      if(!list.length){grid.innerHTML='<div class="empty">የተፈለገው እቃ አልተገኘም። ሌላ ፍለጋ ይሞክሩ።</div>';return}
+      grid.innerHTML=list.map(p=>`<article class="product">
+        <div class="product-image">${p.image?`<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="placeholder" style="display:none">${p.emoji||"📦"}</span>`:`<span class="placeholder">${p.emoji||"📦"}</span>`}
+          ${p.tag?`<span class="tag">${escapeHtml(p.tag)}</span>`:""}
+          <button class="heart ${favorites.has(p.id)?"saved":""}" data-fav="${p.id}" aria-label="ወደ ተወዳጆች ጨምር">${favorites.has(p.id)?"♥":"♡"}</button>
+        </div><div class="product-info"><div class="product-category">${escapeHtml(p.category)}</div><h3>${escapeHtml(p.name)}</h3><div class="price">${money(p.price)}</div><div class="location">📍 ${escapeHtml(p.location)}</div></div>
+      </article>`).join("");
+      grid.querySelectorAll("[data-fav]").forEach(btn=>btn.addEventListener("click",()=>{const id=Number(btn.dataset.fav);favorites.has(id)?favorites.delete(id):favorites.add(id);renderProducts()}));
+    }
+    function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+    document.getElementById("categories").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;activeCategory=b.dataset.category;showFavorites=false;document.querySelectorAll(".category").forEach(x=>x.classList.toggle("active",x===b));renderProducts()});
+    document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();query=document.getElementById("searchInput").value.trim();showFavorites=false;renderProducts();document.getElementById("productsSection").scrollIntoView({behavior:"smooth"})});
+    document.getElementById("sortSelect").addEventListener("change",renderProducts);
+    document.getElementById("favoritesBtn").addEventListener("click",()=>{showFavorites=!showFavorites;activeCategory="ሁሉም";document.querySelectorAll(".category").forEach((x,i)=>x.classList.toggle("active",i===0));renderProducts();document.getElementById("productsSection").scrollIntoView({behavior:"smooth"})});
+    document.getElementById("browseBtn").addEventListener("click",()=>document.getElementById("productsSection").scrollIntoView({behavior:"smooth"}));
+    const modal=document.getElementById("sellModal");
+    async function openModal(){if(!currentUser){openAuth("login");toast("Please login before listing a product.");return;}await refreshSellerProfile();if(!sellerProfile){openDashboard();toast("Create your seller profile first.");return;}if(sellerProfile.verification_status!=="verified"){openDashboard();toast("Only verified sellers can list products.");return;}modal.classList.add("show");document.getElementById("itemName").focus()}
+    function closeModal(){modal.classList.remove("show")}
+    ["openSell","openSell2","footerSell"].forEach(id=>document.getElementById(id).addEventListener("click",e=>{e.preventDefault();openModal()}));
+    document.getElementById("closeModal").addEventListener("click",closeModal);
+    modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+
+    document.getElementById("sellForm").addEventListener("submit",async e=>{
+      e.preventDefault();
+      if(!currentUser||!sellerProfile||sellerProfile.verification_status!=="verified"){toast("Verified seller account required.");return;}
+      const name=document.getElementById("itemName").value.trim(),price=Number(document.getElementById("itemPrice").value),category=document.getElementById("itemCategory").value,location=document.getElementById("itemLocation").value.trim(),image_url=document.getElementById("itemImage").value.trim(),description=document.getElementById("itemDescription").value.trim();
+      if(!name||price<=0||!category||!location){toast("Please complete all required fields.");return;}
+      const {data,error}=await db.from("products").insert({name,price,category,location,image_url:image_url||null,description:description||null,seller_id:currentUser.id}).select("id,name,description,price,category,image_url,location,seller_id,created_at").single();
+      if(error){toast("Could not save product: "+error.message);return;}
+      products.unshift({id:"db-"+data.id,name:data.name,price:Number(data.price),category:data.category,location:data.location||"",image:data.image_url||"",emoji:"📦",tag:""});
+      activeCategory="ሁሉም";query="";showFavorites=false;document.getElementById("searchInput").value="";
+      document.querySelectorAll(".category").forEach((x,i)=>x.classList.toggle("active",i===0));
+      renderProducts();e.target.reset();closeModal();toast("Product saved to ETHIOBUY database.");
+      document.getElementById("productsSection").scrollIntoView({behavior:"smooth"});
+    });
+    renderProducts();
+    syncSession().then(loadDatabaseProducts);
+  </script>
+</body>
+</html>
