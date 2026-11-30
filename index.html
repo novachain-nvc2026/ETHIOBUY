@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="am">
 <head>
   <meta charset="UTF-8">
@@ -222,7 +222,7 @@
           <div class="field"><label for="itemPrice">ዋጋ (በብር) *</label><input id="itemPrice" required type="number" min="1" step="1" placeholder="25000"></div>
           <div class="field"><label for="itemCategory">ምድብ *</label><select id="itemCategory" required><option value="">ምረጥ</option><option>ኤሌክትሮኒክስ</option><option>ፋሽን</option><option>ቤት</option><option>መኪና</option><option>ውበት</option><option>ስፖርት</option><option>ሌሎች</option></select></div>
           <div class="field full"><label for="itemLocation">ከተማ / አካባቢ *</label><input id="itemLocation" required placeholder="ለምሳሌ፦ አዲስ አበባ"></div>
-          <div class="field full"><label for="itemImage">የምስል አድራሻ (Image URL)</label><input id="itemImageFile" type="file"accept="image/png,image/jpeg,image/webp"required>
+          <div class="field full"><label for="itemImageFile">የምርት ፎቶ (JPG, PNG ወይም WEBP)</label><input id="itemImageFile" type="file" accept="image/png,image/jpeg,image/webp" required></div>
           <div class="field full"><label for="itemDescription">መግለጫ</label><textarea id="itemDescription" rows="3" placeholder="ስለ እቃው ተጨማሪ መረጃ..."></textarea></div>
         </div>
         <p class="note">ይህ የመጀመሪያ የማሳያ ስሪት ነው። የሚያስገቡት እቃ በዚህ ብሮውዘር ውስጥ ብቻ ይታያል፤ እውነተኛ የተጠቃሚ መለያና ዳታቤዝ በቀጣይ ይገነባሉ።</p>
@@ -449,7 +449,7 @@ document.getElementById("sellForm").addEventListener("submit", async e => {
 
     const filePath = `${currentUser.id}/${crypto.randomUUID()}.${extension}`;
 
-    const { error: uploadError } = await supabaseClient.storage
+    const { error: uploadError } = await db.storage
       .from("product-images")
       .upload(filePath, file, {
         contentType: file.type,
@@ -458,13 +458,13 @@ document.getElementById("sellForm").addEventListener("submit", async e => {
 
     if (uploadError) throw uploadError;
 
-    const { data: urlData } = supabaseClient.storage
+    const { data: urlData } = db.storage
       .from("product-images")
       .getPublicUrl(filePath);
 
     const image_url = urlData.publicUrl;
 
-    const { error } = await supabaseClient.from("products").insert({
+    const { error } = await db.from("products").insert({
       name,
       price,
       category,
