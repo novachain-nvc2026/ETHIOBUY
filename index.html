@@ -407,19 +407,100 @@
     modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
     document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
 
-    document.getElementById("sellForm").addEventListener("submit",async e=>{
-      e.preventDefault();
-      if(!currentUser||!sellerProfile||sellerProfile.verification_status!=="verified"){toast("Verified seller account required.");return;}
-      const name=document.getElementById("itemName").value.trim(),price=Number(document.getElementById("itemPrice").value),category=document.getElementById("itemCategory").value,location=document.getElementById("itemLocation").value.trim(),image_url=document.getElementById("itemImage").value.trim(),description=document.getElementById("itemDescription").value.trim();
-      if(!name||price<=0||!category||!location){toast("Please complete all required fields.");return;}
-      const {data,error}=await db.from("products").insert({name,price,category,location,image_url:image_url||null,description:description||null,seller_id:currentUser.id}).select("id,name,description,price,category,image_url,location,seller_id,created_at").single();
-      if(error){toast("Could not save product: "+error.message);return;}
-      products.unshift({id:"db-"+data.id,name:data.name,price:Number(data.price),category:data.category,location:data.location||"",image:data.image_url||"",emoji:"📦",tag:""});
-      activeCategory="ሁሉም";query="";showFavorites=false;document.getElementById("searchInput").value="";
-      document.querySelectorAll(".category").forEach((x,i)=>x.classList.toggle("active",i===0));
-      renderProducts();e.target.reset();closeModal();toast("Product saved to ETHIOBUY database.");
-      document.getElementById("productsSection").scrollIntoView({behavior:"smooth"});
+    
+document.getElementById("sellForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  if (!currentUser) {
+    toast("መጀመሪያ Login ያድርጉ።");
+    document.getElementById("authModal").classList.add("show");
+    return;
+  }
+
+  const name = document.getElementById("itemName").value.trim();
+  const price = Number(document.getElementById("itemPrice").value);
+  const category = document.getElementById("itemCategory").value;
+  const location = document.getElementById("itemLocation").value.trim();
+  const description = document.getElementById("itemDescription").value.trim();
+  const file = document.getElementById("itemImageFile").files[0];
+
+  if (!name || price <= 0 || !category || !location || !file) {
+    toast("እባክዎ ሁሉንም መረጃ ይሙሉ።");
+    return;
+  }
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    toast("JPG, PNG ወይም WEBP ፎቶ ብቻ ይጠቀሙ።");
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    toast("ፎቶው ከ5 MB መብለጥ የለበትም።");
+    return;
+  }
+
+  const submitButton = e.target.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  submitButton.textContent = "Uploading...";
+
+  try {
+    const extension = file.type === "image/jpeg" ? "jpg" :
+      file.type === "image/png" ? "png" : "webp";
+
+    const filePath = `${currentUser.id}/${crypto.randomUUID()}.${extension}`;
+
+    const { error: uploadError } = await supabaseClient.storage
+      .from("product-images")
+      .upload(filePath, file, {
+        contentType: file.type,
+        upsert: false
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { data: urlData } = supabaseClient.storage
+      .from("product-images")
+      .getPublicUrl(filePath);
+
+    const image_url = urlData.publicUrl;
+
+    const { error } = await supabaseClient.from("products").insert({
+      name,
+      price,
+      category,
+      location,
+      description: description || null,
+      image_url,
+      seller_id: currentUser.id
     });
+
+    if (error) throw error;
+
+    await loadDatabaseProducts();
+
+    activeCategory = "ሁሉም";
+    query = "";
+    showFavorites = false;
+    document.getElementById("searchInput").value = "";
+    document.querySelectorAll(".category").forEach((x, i) =>
+      x.classList.toggle("active", i === 0)
+    );
+
+    e.target.reset();
+    closeModal();
+    toast("ምርቱና ፎቶው በተሳካ ሁኔታ ተጨምረዋል።");
+
+    document.getElementById("productsSection")
+      .scrollIntoView({ behavior: "smooth" });
+
+  } catch (error) {
+    toast("Upload Error: " + error.message);
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = "እቃውን አስቀምጥ";
+  }
+});
+
     renderProducts();
     syncSession().then(loadDatabaseProducts);
   </script>
